@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""sessidx —— 在 pi 会话索引上快速定位会话（不读会话原文，秒回）。
+
+数据源：本目录的 index.csv（由 build-index.py 生成；过期就重跑一次）。
+
+用法:
+  sessidx                      # 最近 20 个主会话
+  sessidx 稳定                  # 标题/项目/模型里含「稳定」
+  sessidx -p y700-elden 崩溃     # 限定项目（子串匹配）+ 关键词
+  sessidx -p ~/mprime           # 只按项目
+  sessidx --since 2026-10-20 --kind main -n 50
+  sessidx --id 01a19c09          # 按会话 id 前缀
+  sessidx --path 01a19c09        # 打印会话原文路径（可直接 read/cat）
+  sessidx --all                 # 含子代理会话
+  sessidx --rebuild             # 先重建索引再查
+
+想看内容而不是标题，用 `sess <关键词>`（扫原文）。
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CSV_PATH = os.path.join(HERE, "index.csv")
+SESS_DIR = os.path.expanduser(os.environ.get("PI_SESSION_DIR", "~/.pi/agent/sessions"))
+
+
+def load(rebuild: bool):
+    if rebuild or not os.path.exists(CSV_PATH):
+        subprocess.run([sys.executable, os.path.join(HERE, "build-index.py")], check=False)
+    with open(CSV_PATH, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def match(row, terms, proj, since, until, kind, sid):
+    if proj and proj.lower() not in (row["cwd"] or "").lower():
+        return False
+    if since and (row["start"] or "") < since:
+        return False
+    if until and (row["start"] or "") > until + "~":
+        return False
+    if kind and row["kind"] != kind:
+        return False
+    if sid and not row["session_id"].startswith(sid):
+        return False
+    if terms:
+        hay = " ".join([row["title"], row["cwd"], row["models"], row["session_id"]]).lower()
+        if not all(t.lower() in hay for t in terms):
+            return False
+    return True
+
+
+def main():
+    ap = argparse.ArgumentParser(add_help=True, usage="%(prog)s [选项] [关键词...]")
+    ap.add_argument("terms", nargs="*")
+    ap.add_argument("-p", "--project", default=None, help="项目路径子串")
+    ap.add_argument("--since", default=None, help="起始日期 YYYY-MM-DD")
+    ap.add_argument("--until", default=None, help="结束日期 YYYY-MM-DD")
+    ap.add_argument("--kind", default="main", help="main|fabric|subagent|all（默认 main）")
+    ap.add_argument("--id", default=None, help="会话 id 前缀")
+    ap.add_argument("--path", action="store_true", help="只打印原文路径")
+    ap.add_argument("-n", "--limit", type=int, default=20)
+    ap.add_argument("--all", action="store_true", help="等于 --kind all")
+    ap.add_argument("--rebuild", action="store_true")
+    ap.add_argument("--json", action="store_true", help="输出 JSON 行")
+    a = ap.parse_args()
+
+    kind = "all" if a.all else a.kind
+    rows = load(a.rebuild)
+    hits = [r for r in rows if match(r, a.terms, a.project, a.since, a.until,
+                                      None if kind == "all" else kind, a.id)]
+    hits.sort(key=lambda r: (r["start"] or ""), reverse=True)
+
+    if a.path:
+        for r in hits[: a.limit]:
+            print(os.path.join(SESS_DIR, r["path"]))
+        return
+    if a.json:
+        import json
+        for r in hits[: a.limit]:
+            print(json.dumps(r, ensure_ascii=False))
+        return
+
+    if not hits:
+        print("无命中。试试 --all 或 --rebuild。", file=sys.stderr)
+        return
+    print(f"{len(hits)} 个命中，显示最近 {min(len(hits), a.limit)} 个：\n")
+    for r in hits[: a.limit]:
+        flag = "" if r["cwd_exists"] == "yes" else " ⚠cwd缺失"
+        print(f"{r['start']}  {r['dur_min'] or '?':>4}min  u{r['user_turns']:<3} "
+              f"{r['size_kb']:>7}K  {r['cwd']}{flag}")
+        print(f"    {r['title'] or '(无标题)'}")
+        print(f"    id={r['session_id']}  models={r['models'] or '-'}")
+    if len(hits) > a.limit:
+        print(f"\n… 还有 {len(hits) - a.limit} 个，用 -n 加大或加 --since 收窄")
+
+
+if __name__ == "__main__":
+    main()
