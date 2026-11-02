@@ -175,6 +175,16 @@ def parse_session(path: str) -> dict:
     row["models"] = sorted(models)
     row["dur_min"] = dur_minutes(row["start"], row["end"])
     row["cwd_exists"] = "yes" if row["cwd"] and os.path.isdir(row["cwd"]) else "no"
+    # cwd 备注：历史 home 改名（/home/xuqianhui1001 → /home/xuqianhui）的会话标 moved，
+    # 其余不存在的标 stale，方便区分「旧家目录」和「真删掉的目录」
+    note = ""
+    if row["cwd_exists"] == "no" and row["cwd"]:
+        alt = row["cwd"].replace("/home/xuqianhui1001", "/home/xuqianhui", 1)
+        if alt != row["cwd"] and os.path.isdir(alt):
+            note = "moved:" + alt
+        else:
+            note = "stale"
+    row["cwd_note"] = note
     return row
 
 
@@ -192,7 +202,7 @@ def dur_minutes(a: str, b: str) -> str:
 
 FIELDS = [
     "start", "cwd", "kind", "session_id", "dur_min", "user_turns", "asst_turns",
-    "tool_calls", "models", "title", "size_kb", "cwd_exists", "end", "path",
+    "tool_calls", "models", "title", "size_kb", "cwd_exists", "cwd_note", "end", "path",
 ]
 
 
@@ -247,9 +257,15 @@ def write_md(rows, path, total_files):
         lines.append(f"{i}. [{proj}](#p{i}) — {len(rs)} 个会话")
     lines.append("")
     for i, (proj, rs) in enumerate(order, 1):
-        stale = sum(1 for r in rs if r["cwd_exists"] == "no")
+        stale = sum(1 for r in rs if r["cwd_note"] == "stale")
+        moved = sum(1 for r in rs if r["cwd_note"].startswith("moved:"))
+        mark = ""
+        if stale:
+            mark += f"　⚠ {stale} 个会话的 cwd 已不存在"
+        if moved:
+            mark += f"　↪ {moved} 个会话的 cwd 已迁到新家目录"
         lines.append(f'<a id="p{i}"></a>')
-        lines.append(f"## {proj}" + (f"　（⚠ {stale} 个会话的 cwd 已不存在）" if stale else ""))
+        lines.append(f"## {proj}" + mark)
         lines.append("")
         lines.append("| 起始 | 时长 | 用户轮 | 助手轮 | 工具 | 模型 | 首条提问 | 大小 | 会话 id |")
         lines.append("|---|---|---|---|---|---|---|---|---|")

@@ -31,6 +31,6 @@ sessidx --rebuild                # 先重建索引
 
 - `kind`：`main` 正常交互 / `fabric` fabric_exec 子代理（`.fabric/`）/ `subagent` 子代理 run 目录与 worker transcript。
 - `cwd` 优先取会话头里的 `cwd`；缺失时按目录名 `--home-user-proj--` 还原（按真实目录贪心合并，避免把 `lobcorp-remake` 拆成 `lobcorp/remake`）。
-- `cwd_exists=no` 表示该 cwd 已不存在（历史遗留，如 `/home/xuqianhui1001/...`）。
+- `cwd_exists=no` + `cwd_note=moved:/新路径` 表示旧家目录 `/home/xuqianhui1001` 已改名为 `/home/xuqianhui`（969 个会话）；`cwd_note=stale` 表示目录真的没了（25 个）。
 - `dur_min` = 首末消息时间差，不等于实际工作时长（跨天会话会很大）。
 - 会话文件本身 1.1 GiB，删旧会话前先看 `stats.md`。

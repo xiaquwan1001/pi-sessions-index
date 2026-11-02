@@ -90,7 +90,7 @@ def main():
         return
     print(f"{len(hits)} 个命中，显示最近 {min(len(hits), a.limit)} 个：\n")
     for r in hits[: a.limit]:
-        flag = "" if r["cwd_exists"] == "yes" else " ⚠cwd缺失"
+        flag = "" if r["cwd_exists"] == "yes" else (" ↪已迁" if r.get("cwd_note","").startswith("moved:") else " ⚠cwd缺失")
         print(f"{r['start']}  {r['dur_min'] or '?':>4}min  u{r['user_turns']:<3} "
               f"{r['size_kb']:>7}K  {r['cwd']}{flag}")
         print(f"    {r['title'] or '(无标题)'}")
