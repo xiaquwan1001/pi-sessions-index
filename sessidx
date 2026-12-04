@@ -24,7 +24,7 @@ import os
 import subprocess
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.realpath(__file__))   # 跟随软链（~/.local/bin/sessidx -> 本目录）
 CSV_PATH = os.path.join(HERE, "index.csv")
 SESS_DIR = os.path.expanduser(os.environ.get("PI_SESSION_DIR", "~/.pi/agent/sessions"))
 

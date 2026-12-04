@@ -1,74 +1,99 @@
 # pi 会话统计
 
-- 会话 1842，用户轮 3372，工具调用 66389，磁盘 1085 MiB
+- 会话 6584，用户轮 8554，工具调用 267774，磁盘 3775 MiB
 
 ## 按类型
 
 | 键 | 会话数 |
 |---|---|
-| main | 1117 |
-| fabric | 598 |
-| subagent | 127 |
+| main | 3070 |
+| fabric | 2305 |
+| subagent | 1209 |
 
 ## 按项目（仅主会话）
 
 | 键 | 会话数 |
 |---|---|
-| /home/xuqianhui1001/lobcorp-remake | 369 |
-| /home/xuqianhui/lobcorp-remake | 296 |
-| /home/xuqianhui1001/y700-elden | 181 |
-| /home/xuqianhui1001 | 139 |
-| /home/xuqianhui | 86 |
+| /home/xuqianhui/lobcorp-remake-rs | 655 |
+| /home/xuqianhui/lobcorp/remake/rs | 412 |
+| /home/xuqianhui | 409 |
+| /home/xuqianhui/limbus-auto | 317 |
+| /home/xuqianhui/P40pro | 289 |
+| /home/xuqianhui/y700-elden | 211 |
+| /home/xuqianhui/netease-mini-player | 191 |
+| /home/xuqianhui1001 | 144 |
+| /home/xuqianhui/netease/mini/player | 78 |
+| /home/xuqianhui/hw-stability | 45 |
+| /home/xuqianhui/pi-plugins | 24 |
+| /tmp | 17 |
+| /tmp/subagent-ab/i1 | 17 |
+| /home/xuqianhui/PiliPlus-apk | 14 |
+| /tmp/ms-smoke | 12 |
+| /tmp/subagent-ab/i2 | 12 |
+| /home/xuqianhui/lobcorp-lcdevkit | 10 |
+| /tmp/fabric-resume-smoke | 9 |
+| /home/xuqianhui/.cache/pi-tmp/pi-hub-smoke | 8 |
 | /home/xuqianhui1001/eacndev | 8 |
-| /tmp | 7 |
-| /home/xuqianhui/netease-mini-player | 6 |
-| /home/xuqianhui/P40pro | 3 |
+| /home/xuqianhui1001/y700-elden | 8 |
+| /home/xuqianhui/PiliPlus-apk/PiliPlus | 7 |
+| <未知> | 7 |
+| /home/xuqianhui/.pi/agent | 6 |
+| /tmp/hesc | 5 |
+| /home/xuqianhui/bettbox-main | 5 |
+| /home/xuqianhui/coolapk-desktop-dev | 4 |
+| /tmp/handoff-test2 | 4 |
+| /tmp/paseo-probe | 3 |
+| /tmp/wt30b-zhfreeze | 3 |
+| /tmp/wt30-i7d | 3 |
+| /home/xuqianhui/PiliPlus | 3 |
+| /home/xuqianhui/melodia | 3 |
 | /home/xuqianhui1001/android-backup | 3 |
-| /home/xuqianhui/coolapk-desktop-main | 2 |
-| /home/xuqianhui1001/my_langGraph | 2 |
-| /tmp/hermes-smoke | 2 |
-| /home/xuqianhui1001/y700类原生安卓 | 2 |
-| /home/xuqianhui/edl-ng | 1 |
-| /home/xuqianhui1001/zmxy-4-master | 1 |
-| /home/xuqianhui1001/.pi/agent/skills | 1 |
-| /home/xuqianhui1001/worktrees/lobcorp-remake/pi-worktree-725d579b-37c4-4fba-ad9a-6260bec50fb9-s0-0 | 1 |
-| /home/xuqianhui1001/worktrees/lobcorp-remake/pi-worktree-1d2f5c67-f9ec-482f-806a-d5f198ec1276-s0-0 | 1 |
-| /home/xuqianhui1001/文档/编译原理 | 1 |
-| /home/xuqianhui1001/文档/算法基础 | 1 |
-| /home/xuqianhui1001/下载/incott-driver-offline-main | 1 |
-| /home/xuqianhui1001/文档/智能计算导论 | 1 |
-| /home/xuqianhui1001/.pi/agent/npm | 1 |
-| /home/xuqianhui1001/waydroid-arm64 | 1 |
+| /tmp/prc-e2e2 | 2 |
+| /home | 2 |
+| /home/xuqianhui/pi-plugins/pi-sub-view | 2 |
+| /tmp/paseo-test | 2 |
+| /tmp/hpkg | 2 |
+| /tmp/handoff-test3 | 2 |
 
 ## 按月（仅主会话）
 
 | 键 | 会话数 |
 |---|---|
-| 2026-10 | 760 |
-| ? | 274 |
-| 2026-09 | 64 |
-| 2026-11 | 19 |
+| 2026-11 | 1533 |
+| ? | 748 |
+| 2026-12 | 512 |
+| 2026-10 | 210 |
+| 2026-09 | 67 |
 
 ## 按模型
 
 | 键 | 会话数 |
 |---|---|
-| deepseek-flash | 465 |
-| ustc | 367 |
-| ustc-worker | 325 |
-| glm-5.3-flash | 141 |
-| deepseek-v4.1-flash | 110 |
-| deepseek-flash-2 | 75 |
-| ustc-research | 44 |
-| deepseek-v4-flash-ascend | 36 |
-| ustc-audit | 35 |
-| qwen3.8-flash-next | 31 |
-| ustc-complex | 31 |
-| deepseek-v4-pro | 17 |
+| ustc-dsf | 2340 |
+| ustc-glm | 722 |
+| ustc-worker | 667 |
+| ustc | 620 |
+| ustc-dsf2 | 272 |
+| deepseek-flash | 244 |
+| deepseek-v4.1-flash | 204 |
+| fake-model | 154 |
+| ustc-qwen | 125 |
+| glm-5.3-flash | 62 |
+| ustc-research | 53 |
+| ustc-audit | 47 |
+| ustc-complex | 30 |
+| deepseek-v4-flash-ascend | 28 |
+| deepseek-v4-pro | 24 |
+| deepseek-flash-2 | 16 |
+| qwen3.8-flash-next | 15 |
 | deepseek-v4-flash | 13 |
-| qwen3.8-flash-next-2 | 12 |
-| deepseek-v4-flash-ascend1 | 4 |
-| glm-5.3 | 1 |
-| gpt-6.1-sol | 1 |
-| gpt-6.1-terra | 1 |
+| ustc-auto | 12 |
+| claude-sonnet-test | 12 |
+| claude/haiku | 6 |
+| qwen3.8-flash-next-2 | 5 |
+| gpt-6-astra | 3 |
+| deepseek-v4-flash-ascend1 | 3 |
+| glm-5.3 | 2 |
+| gpt-6.1-sol | 2 |
+| gpt-6.1-terra | 2 |
 

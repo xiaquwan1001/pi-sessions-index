@@ -26,7 +26,22 @@ import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 
-SESS_DIR = os.path.expanduser(os.environ.get("PI_SESSION_DIR", "~/.pi/agent/sessions"))
+# 2026-11-02 起：项目可把会话放在 <repo>/.pi/sessions（项目内 pi/settings.json sessionDir）。
+# 这里按「全局 + 每个已知仓库的项目会话目录」扫；PI_SESSION_DIRS（冒号分隔）可整体覆盖。
+_GLOBAL = os.path.expanduser(os.environ.get("PI_SESSION_DIR", "~/.pi/agent/sessions"))
+_PROJECT_DIRS = [
+    os.path.expanduser(p)
+    for p in os.environ.get("PI_PROJECT_SESSION_DIRS", "").split(os.pathsep)
+    if p
+] or [
+    p + "/.pi/sessions"
+    for p in (
+        os.path.expanduser("~/y700-elden"),
+        os.path.expanduser("~/coolapk-desktop-dev"),
+    )
+]
+SESS_DIRS = [d for d in ([_GLOBAL] + _PROJECT_DIRS) if os.path.isdir(d)] or [_GLOBAL]
+SESS_DIR = SESS_DIRS[0]
 TITLE_MAX = 90
 _LINE_HINT = re.compile(r'"role":"(user|assistant)"')
 
@@ -86,9 +101,9 @@ def text_of(content) -> str:
     return ""
 
 
-def parse_session(path: str) -> dict:
+def parse_session(path: str, base: str | None = None) -> dict:
     st = os.stat(path)
-    rel = os.path.relpath(path, SESS_DIR)
+    rel = os.path.relpath(path, base or SESS_DIR)
     kind, proj_dir = classify(rel)
     row = {
         "kind": kind,
@@ -208,15 +223,16 @@ FIELDS = [
 
 def collect(since: str | None):
     rows = []
-    for root, _dirs, names in os.walk(SESS_DIR):
-        for n in names:
-            if not n.endswith(".jsonl"):
-                continue
-            p = os.path.join(root, n)
-            r = parse_session(p)
-            if since and (r["start"] or "9999") < since:
-                continue
-            rows.append(r)
+    for base in SESS_DIRS:
+        for root, _dirs, names in os.walk(base):
+            for n in names:
+                if not n.endswith(".jsonl"):
+                    continue
+                p = os.path.join(root, n)
+                r = parse_session(p, base)
+                if since and (r["start"] or "9999") < since:
+                    continue
+                rows.append(r)
     rows.sort(key=lambda r: (r["start"] or "", r["session_id"]), reverse=True)
     return rows
 
@@ -241,13 +257,13 @@ def write_md(rows, path, total_files):
         "# pi 会话索引",
         "",
         f"- 生成时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-        f"- 会话总数：**{len(rows)}**（扫描 `{SESS_DIR}`，共 {total_files} 个 .jsonl）",
+        f"- 会话总数：**{len(rows)}**（扫描 {' + '.join(f'`{d}`' for d in SESS_DIRS)}，共 {total_files} 个 .jsonl）",
         f"  - 主会话 {len(main)}（按项目分组，见下）",
         f"  - 子代理会话 {len(sub)}（fabric {sum(1 for r in sub if r['kind']=='fabric')} / "
         f"subagent run {sum(1 for r in sub if r['kind']=='subagent')}）",
         f"- 项目数：**{len(by_proj)}**",
         "- 字段：起始时间 / 时长(min) / 用户轮 / 助手轮 / 工具调用 / 模型 / 首条提问 / 大小 / 会话 id",
-        "- 精确检索用 `index.csv`（含子代理会话，带 kind 列）；原文在 `~/.pi/agent/sessions/`，用 `sess <关键词>` 搜内容",
+        "- 精确检索用 `index.csv`（含子代理会话，带 kind 列）；原文在全局或项目 `.pi/sessions/`，用 `sess <关键词>` 搜内容",
         "",
         "## 目录",
         "",
@@ -315,9 +331,9 @@ def main():
     ap.add_argument("--out", default=os.path.dirname(os.path.abspath(__file__)))
     ap.add_argument("--since", default=None, help="只保留 start >= YYYY-MM-DD 的会话")
     a = ap.parse_args()
-    if not os.path.isdir(SESS_DIR):
-        sys.exit(f"找不到会话目录 {SESS_DIR}")
-    total = sum(1 for _r, _d, ns in os.walk(SESS_DIR) for n in ns if n.endswith(".jsonl"))
+    if not any(os.path.isdir(d) for d in SESS_DIRS):
+        sys.exit(f"找不到会话目录 {SESS_DIRS}")
+    total = sum(1 for b in SESS_DIRS for _r, _d, ns in os.walk(b) for n in ns if n.endswith(".jsonl"))
     rows = collect(a.since)
     os.makedirs(a.out, exist_ok=True)
     write_csv(rows, os.path.join(a.out, "index.csv"))
