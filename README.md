@@ -2,6 +2,10 @@
 
 把 `~/.pi/agent/sessions/` 里所有 pi 会话（主会话 + fabric/subagent 转录）抽成可检索索引。
 
+![sessidx](docs/demo.png)
+
+*实机截图：`sessidx -p pi-plugins -n 6` —— 时间/时长/轮数/字节/cwd/标题/会话 id/模型一眼看到。*
+
 ## 文件
 
 | 文件 | 内容 |
