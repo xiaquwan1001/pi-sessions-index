@@ -43,7 +43,13 @@ _PROJECT_DIRS = [
 SESS_DIRS = [d for d in ([_GLOBAL] + _PROJECT_DIRS) if os.path.isdir(d)] or [_GLOBAL]
 SESS_DIR = SESS_DIRS[0]
 TITLE_MAX = 90
-_LINE_HINT = re.compile(r'"role":"(user|assistant)"')
+# pi 自己写的是紧凑 JSON，但这些标记原本按字面子串匹配（`"role":"user"`），
+# 任何带空格的同类行（别的工具改写过、或 json.dumps 默认 separators）都会被静默跳过。
+# 2026-12-05 审计：改成容忍空白的正则，行为不变但不再依赖“恰好紧凑”。
+_LINE_HINT = re.compile(r'"role"\s*:\s*"(user|assistant)"')
+_SESSION_HINT = re.compile(r'"type"\s*:\s*"session"')
+_MODEL_HINT = re.compile(r'"type"\s*:\s*"model_change"')
+_MODEL_ID = re.compile(r'"modelId"\s*:\s*"([^"]+)"')
 
 
 def project_from_dirname(d: str) -> str:
@@ -128,7 +134,7 @@ def parse_session(path: str, base: str | None = None) -> dict:
                     continue
                 head = line[:120]
                 # 会话头：只解析前若干行里的 session 记录
-                if '"type":"session"' in line:
+                if _SESSION_HINT.search(line):
                     try:
                         o = json.loads(line)
                     except Exception:
@@ -138,8 +144,8 @@ def parse_session(path: str, base: str | None = None) -> dict:
                         row["cwd"] = o.get("cwd") or row["cwd"]
                         row["start"] = (o.get("timestamp") or "")[:19]
                         continue
-                if '"type":"model_change"' in line:
-                    m = re.search(r'"modelId":"([^"]+)"', line)
+                if _MODEL_HINT.search(line):
+                    m = _MODEL_ID.search(line)
                     if m:
                         models.add(m.group(1))
                     continue
