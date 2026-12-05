@@ -36,6 +36,15 @@ def load(rebuild: bool):
         return list(csv.DictReader(fh))
 
 
+def session_path(row) -> str:
+    """会话原文的绝对路径。
+
+    `path` 是**相对各自扫描根**的相对路径（项目会话相对项目会话目录），所以要用同一行里的
+    `root` 拼；旧 CSV 没有 `root` 列时退回全局根（兼容旧索引）。
+    """
+    return os.path.join(row.get("root") or SESS_DIR, row["path"])
+
+
 def match(row, terms, proj, since, until, kind, sid):
     if proj and proj.lower() not in (row["cwd"] or "").lower():
         return False
@@ -77,7 +86,7 @@ def main():
 
     if a.path:
         for r in hits[: a.limit]:
-            print(os.path.join(SESS_DIR, r["path"]))
+            print(session_path(r))
         return
     if a.json:
         import json

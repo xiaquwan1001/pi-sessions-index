@@ -1,6 +1,6 @@
 {
   "name": "pi-sessions-index",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Index every Pi coding-agent session (main + subagent transcripts) into a searchable CSV/Markdown index, plus the sessidx query CLI (title/project/model, --since/--kind/--id/--path).",
   "keywords": [
     "pi-coding-agent",
