@@ -1,0 +1,5 @@
+# 生成物：索引按需重建（sessidx --build / build-index.py），不进版本库
+index.csv
+index.md
+stats.md
+__pycache__/
