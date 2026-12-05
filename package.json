@@ -1,0 +1,42 @@
+{
+  "name": "pi-sessions-index",
+  "version": "0.1.0",
+  "description": "Index every Pi coding-agent session (main + subagent transcripts) into a searchable CSV/Markdown index, plus the sessidx query CLI (title/project/model, --since/--kind/--id/--path).",
+  "keywords": [
+    "pi-coding-agent",
+    "sessions",
+    "index",
+    "search",
+    "cli",
+    "sessidx"
+  ],
+  "license": "MIT",
+  "author": "Qianhui Xu",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xiaquwan1001/pi-sessions-index.git"
+  },
+  "homepage": "https://github.com/xiaquwan1001/pi-sessions-index#readme",
+  "bugs": {
+    "url": "https://github.com/xiaquwan1001/pi-sessions-index/issues"
+  },
+  "bin": {
+    "sessidx": "./sessidx"
+  },
+  "files": [
+    "sessidx",
+    "build-index.py",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "check": "python3 -c \"import ast,sys;ast.parse(open('sessidx').read());ast.parse(open('build-index.py').read());print('pi-sessions-index: python syntax ok')\""
+  },
+  "os": [
+    "linux",
+    "darwin"
+  ]
+}
