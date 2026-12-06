@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.2 — 2026-12-06
 
 - **`sessidx` 退出码**：`--path` / `--json` 无命中时返回 **1**（脚本可判「没匹配」），纯列表无命中仍 0；
   用法错误 2（argparse）。退出码写进 `--help` 的 docstring。
