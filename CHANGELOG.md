@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **`sessidx` 退出码**：`--path` / `--json` 无命中时返回 **1**（脚本可判「没匹配」），纯列表无命中仍 0；
+  用法错误 2（argparse）。退出码写进 `--help` 的 docstring。
+- 新增 `.github/workflows/ci.yml`（语法检查 + unittest）。
+
 ## 0.2.1 — 2026-12-05
 
 - **修 bug：`sessidx --path` 对项目会话拼错路径**。`index.csv` 新增 `root` 列（该会话所属扫描根），

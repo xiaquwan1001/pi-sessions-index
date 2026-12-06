@@ -14,6 +14,8 @@
   sessidx --all                 # 含子代理会话
   sessidx --rebuild             # 先重建索引再查
 
+退出码：0 = 有命中（或纯列表）；1 = 带 `--path` / `--json` 但无命中（脚本可判）；2 = 用法错误。
+
 想看内容而不是标题，用 `sess <关键词>`（扫原文）。
 """
 from __future__ import annotations
@@ -63,7 +65,9 @@ def match(row, terms, proj, since, until, kind, sid):
     return True
 
 
-def main():
+def main() -> int:
+    """返回进程退出码：0 = 有命中/纯列表；1 = --path / --json 无命中（给脚本用）；
+    2 = 用法错误（argparse 自己退 2）。"""
     ap = argparse.ArgumentParser(add_help=True, usage="%(prog)s [选项] [关键词...]")
     ap.add_argument("terms", nargs="*")
     ap.add_argument("-p", "--project", default=None, help="项目路径子串")
@@ -87,16 +91,16 @@ def main():
     if a.path:
         for r in hits[: a.limit]:
             print(session_path(r))
-        return
+        return 0 if hits else 1
     if a.json:
         import json
         for r in hits[: a.limit]:
             print(json.dumps(r, ensure_ascii=False))
-        return
+        return 0 if hits else 1
 
     if not hits:
         print("无命中。试试 --all 或 --rebuild。", file=sys.stderr)
-        return
+        return 0
     print(f"{len(hits)} 个命中，显示最近 {min(len(hits), a.limit)} 个：\n")
     for r in hits[: a.limit]:
         flag = "" if r["cwd_exists"] == "yes" else (" ↪已迁" if r.get("cwd_note","").startswith("moved:") else " ⚠cwd缺失")
@@ -106,7 +110,8 @@ def main():
         print(f"    id={r['session_id']}  models={r['models'] or '-'}")
     if len(hits) > a.limit:
         print(f"\n… 还有 {len(hits) - a.limit} 个，用 -n 加大或加 --since 收窄")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
